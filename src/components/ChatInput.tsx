@@ -31,11 +31,16 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
       recognitionRef.current.interimResults = true;
 
       recognitionRef.current.onresult = (event: any) => {
-        const transcript = Array.from(event.results)
-          .map((result: any) => result[0])
-          .map((result: any) => result.transcript)
-          .join('');
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          transcript += event.results[i][0].transcript;
+        }
         setInput(transcript);
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        console.error("Speech recognition error", event.error);
+        setIsRecording(false);
       };
 
       recognitionRef.current.onend = () => {
@@ -46,13 +51,14 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
 
   const toggleRecording = () => {
     if (!recognitionRef.current) {
-      alert("Speech recognition is not supported in this browser.");
+      alert("দুঃখিত, আপনার ব্রাউজারটি ভয়েস ইনপুট সমর্থন করছে না। অনুগ্রহ করে Chrome ব্রাউজার ব্যবহার করুন।");
       return;
     }
 
     if (isRecording) {
       recognitionRef.current.stop();
     } else {
+      setInput(""); // Clear previous text before starting
       recognitionRef.current.start();
       setIsRecording(true);
     }

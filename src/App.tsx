@@ -1,11 +1,23 @@
 import { useGemini } from "./services/geminiService";
 import { MessageList } from "./components/MessageList";
 import { ChatInput } from "./components/ChatInput";
-import { Circle, Menu, MoreVertical } from "lucide-react";
+import { Circle } from "lucide-react";
 import { motion } from "motion/react";
+import { useEffect, useRef } from "react";
+import { useTTS } from "./hooks/useTTS";
 
 export default function App() {
   const { messages, sendMessage, isLoading } = useGemini();
+  const { speak } = useTTS();
+  const lastMessageRef = useRef<any>(null);
+
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage && lastMessage.role === "model" && !isLoading && lastMessageRef.current !== lastMessage) {
+      speak(lastMessage.content);
+      lastMessageRef.current = lastMessage;
+    }
+  }, [messages, isLoading, speak]);
 
   return (
     <div className="flex flex-col h-screen bg-brand-dark overflow-hidden grid-bg select-none">
